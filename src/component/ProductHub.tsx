@@ -1,22 +1,55 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NewSubmissionForm from "./NewSubmissionForm";
 import { type CartItem, type ProductInfo  } from "./type";
 import OptionBar from "./OptionBar";
 import ProductDetailed from "./ProductDetailed";
 import ListCartItems from "./ListCartItems";
+import { db, auth } from './firebase'
+import { onAuthStateChanged, type Auth, type User } from "firebase/auth";
+import { setDoc, onSnapshot, doc } from "firebase/firestore";
 
 function ProductControlHub() {
   const [cartList, setCartList] = useState<CartItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ProductInfo | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const cartPriceFinder = cartList.find(item => item.product.id === selectedProduct?.id)?.pounds ?? 0;
   
+  useEffect(() => {
+    const changedSignIn = onAuthStateChanged(auth, (currentUserID) => {
+      setUser(currentUserID);
+
+      if (!currentUserID) {
+        setCartList([]);
+      }
+    });
+
+    return () => changedSignIn();
+  }, [])
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    const shopDoc = doc(db, "carts", user.uid)
+
+    const changeSignIn = onSnapshot(shopDoc, (snapshot) => {
+      if (snapshot.exists()) {
+        setCartList(snapshot.data().cart || [])
+      } else {
+        setCartList([]);
+      }
+    })
+
+    return () => changeSignIn();
+  }, [user])
   
   function handleSelectingProduct(product: ProductInfo) {
     setSelectedProduct(product);
   }
 
-  function clearCart() {
-    setCartList([]);
+  const clearCart = async () => {
+    
   }
 
   function removeTarget(productId: string) {
@@ -78,6 +111,7 @@ function ProductControlHub() {
           onRemoveItem={removeTarget}
           onClear={clearCart}
           onChangingPounds={handlePoundUpdate}
+          user={user} 
         />
 
         <NewSubmissionForm 

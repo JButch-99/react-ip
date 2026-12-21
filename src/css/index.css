@@ -117,17 +117,22 @@ code {
 
 .grid-body {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: 170px repeat(6, minmax(0, 1fr));
   height: 100vh;
   box-sizing: border-box;
   padding: var(--space);
   gap: var(--space);
   background: linear-gradient(white, lightblue, cyan, blue);
+  grid-template-columns: 240px 1fr 1fr 300px;
+  grid-template-areas: 
+  "logo top1 top2 top3"
+  "side1 main main cart"
+  "side2 main main cart"
+  "auth main main cart"
+  ;
 }
 
 .body1 {
-  grid-area: 1/1/2/2;
+  grid-area: logo;
   background-color: silver;
   align-items: center;
   justify-content: center;
@@ -137,11 +142,11 @@ code {
 }
 
 .body2 {
-  grid-area: 1/2/2/4;
+  grid-area: top1;
 }
 
 .body3 {
-grid-area: 1/4/2/6
+grid-area: top2;
 }
 
 .body2, .body3, .body4 {
@@ -152,11 +157,11 @@ grid-area: 1/4/2/6
 }
 
 .body4 {
-  grid-area: 1/6/2/8;
+  grid-area: top3;
 }
 
 .body5 {
-  grid-area: 2/1/4/2;
+  grid-area: side1;
 }
 
 .body5 input {
@@ -165,11 +170,11 @@ grid-area: 1/4/2/6
 }
 
 .body6 {
-  grid-area: 4/1/8/2;
+  grid-area: side2;
 }
 
 .body7 {
-  grid-area: 2/6/8/8;
+  grid-area: cart;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -177,8 +182,12 @@ grid-area: 1/4/2/6
 }
 
 .body8 {
-  grid-area: 2/2/8/6;
+  grid-area: main;
   color: white;
+}
+
+.auth_frame {
+  grid-area: auth;
 }
 
 .body2, .body3, .body4, .body5,.body6, .body8 {

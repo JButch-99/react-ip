@@ -1,13 +1,15 @@
 import { type CartItem } from "./type";
 import { useState } from "react";
+import { type User } from "firebase/auth";
 type CartBarProps = {
   cartList: CartItem[]
   onChangingPounds: (productId: string, aim: number) => void;
   onRemoveItem: (productId: string) => void;
   onClear: () => void;
+  user: User | null;
 }
 
-function ListCartItems({cartList, onChangingPounds, onRemoveItem, onClear}:CartBarProps) {
+function ListCartItems({cartList, onChangingPounds, onRemoveItem, onClear, user}:CartBarProps) {
   const totalSum = (cartList.reduce((sum, item) => sum + item.product.price * item.pounds, 0) / 100).toFixed(2)
   const [confirm, setConfirm] = useState(false);
   const [balance, setBalance] = useState("0.00");
@@ -18,13 +20,16 @@ function ListCartItems({cartList, onChangingPounds, onRemoveItem, onClear}:CartB
     onClear();
   }
 
+  if (!user) {
+    return (
+      <p>Please  sign in to view your cart!</p>
+    )
+  }
+
   return (
     <>
       <div className="body7">
         <div className="final">
-          <div className="box">
-            
-          </div>
           <div className="box menu">
             <button onClick={() => onClear()}>Clear Cart</button>
             <button onClick={() => handleConfirmation()}>Purchase Item</button>
