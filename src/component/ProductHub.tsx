@@ -5,8 +5,8 @@ import OptionBar from "./OptionBar";
 import ProductDetailed from "./ProductDetailed";
 import ListCartItems from "./ListCartItems";
 import { db, auth } from './firebase'
-import { onAuthStateChanged, type Auth, type User } from "firebase/auth";
-import { setDoc, onSnapshot, doc } from "firebase/firestore";
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { setDoc, onSnapshot, doc, collection } from "firebase/firestore";
 
 function ProductControlHub() {
   const [cartList, setCartList] = useState<CartItem[]>([]);
@@ -49,27 +49,45 @@ function ProductControlHub() {
   }
 
   const clearCart = async () => {
+    if (!user) {
+      return
+    } 
+    const overrideCart: CartItem[] = [];
+    await setDoc(doc(db, "carts", user.uid), {cart: overrideCart})
     
   }
 
-  function removeTarget(productId: string) {
-    setCartList(prev => prev.filter(item => item.product.id !== productId))
-  }
 
-  function handlePoundUpdate(productId: string, aim: number) {
-    if (Number.isNaN(aim)) return;
-
-    const target = cartList.find(item => item.product.id === productId);
-    if (!target) return;
-
-    if (aim <= 0) {
-      setCartList(prev => prev.filter(item => item.product.id !== productId));
-      return;
-    } else if (aim > target.product.stock) {
+  const removeTarget = async (productId: string) => {
+    if (!user) {
       return;
     }
+    
+    const redactedTarget = cartList.filter(item => item.product.id !== productId)
+    await setDoc(doc(db, "carts", user.uid), {cart: redactedTarget})
+  }
+  
 
-    setCartList(prev => prev.map(item => item.product.id === productId ? {...item, pounds: aim} : item))
+  const handlePoundUpdate = async (productId: string, aim: number) => {
+    const target = cartList.find(item => item.product.id === productId);
+    let result;
+      if (!user) {
+        return;
+      }
+
+      if (!target) {
+        return;
+      }
+
+      if (aim <= 0) {
+        result = cartList.filter(item => item.product.id !== productId)
+      } else if (aim > target.product.stock) {
+        return;
+      } else {
+        result = cartList.map(item => item.product.id === productId ? {...item, pounds: aim} : item);
+      }
+
+      await setDoc(doc(db, "carts", user.uid), {cart: result})
   }
 
   function handleAddingNewInfo(product: ProductInfo, pounds: number) {

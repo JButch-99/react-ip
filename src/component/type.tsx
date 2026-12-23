@@ -7,6 +7,7 @@ import Timid from './../assets/TimidTrees.jpg';
 import Devilish from './../assets/Twisted.jpg';
 import Unity from './../assets/LastOfUs.jpg';
 import Wishful from './../assets/Dreams.jpg';
+
 export type ProductInfo = {
   id: string
   name: string
