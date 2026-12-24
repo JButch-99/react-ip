@@ -36,7 +36,7 @@ function SignIn() {
   }
 
   return (
-    <>
+    <div className="auth_frame">
     <h1>Sign Up!</h1>
     {signUpSuccess}
     <form onSubmit={doSignUp}>
@@ -60,7 +60,7 @@ function SignIn() {
       <button onClick={doSignOut}>Sign Out!</button>
 
     </form>
-    </>
+    </div>
   )
 }
 

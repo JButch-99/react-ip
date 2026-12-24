@@ -8,6 +8,7 @@ import Devilish from './../assets/Twisted.jpg';
 import Unity from './../assets/LastOfUs.jpg';
 import Wishful from './../assets/Dreams.jpg';
 
+
 export type ProductInfo = {
   id: string
   name: string
@@ -23,8 +24,6 @@ export type CartItem = {
   product: ProductInfo
   pounds: number
 }
-
-
 
 export const products: ProductInfo[] = [
   {

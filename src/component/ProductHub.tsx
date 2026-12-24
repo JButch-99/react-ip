@@ -6,7 +6,7 @@ import ProductDetailed from "./ProductDetailed";
 import ListCartItems from "./ListCartItems";
 import { db, auth } from './firebase'
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { setDoc, onSnapshot, doc, collection } from "firebase/firestore";
+import { setDoc, onSnapshot, doc } from "firebase/firestore";
 
 function ProductControlHub() {
   const [cartList, setCartList] = useState<CartItem[]>([]);
@@ -70,14 +70,11 @@ function ProductControlHub() {
 
   const handlePoundUpdate = async (productId: string, aim: number) => {
     const target = cartList.find(item => item.product.id === productId);
-    let result;
-      if (!user) {
+    let result: CartItem[];
+      if (!user || !target) {
         return;
       }
 
-      if (!target) {
-        return;
-      }
 
       if (aim <= 0) {
         result = cartList.filter(item => item.product.id !== productId)
@@ -90,24 +87,47 @@ function ProductControlHub() {
       await setDoc(doc(db, "carts", user.uid), {cart: result})
   }
 
-  function handleAddingNewInfo(product: ProductInfo, pounds: number) {
-    if (Number.isNaN(pounds) || pounds <= 0) return;
+  // function handleAddingNewInfo(product: ProductInfo, pounds: number) {
+  //   if (Number.isNaN(pounds) || pounds <= 0) return;
 
+  //   const amountList = Math.min(pounds, product.stock);
+
+  //   setCartList(prev => {
+  //     const evident = prev.some(item => item.product.id === product.id);
+
+  //     if (!evident) {
+  //       return [...prev, {product, pounds: amountList}];
+  //     }
+
+  //     return prev.map(item =>
+  //       item.product.id === product.id
+  //       ? {...item, pounds: Math.min(item.pounds + amountList, product.stock) }
+  //       : item
+  //     )
+  //   })
+  // }
+
+  const handleAddingNewInfo = async (product: ProductInfo, pounds: number) => {
     const amountList = Math.min(pounds, product.stock);
+    let result: CartItem[];
+    if (!user || Number.isNaN(pounds) || pounds <= 0) {
+      return;
+    }
 
-    setCartList(prev => {
-      const evident = prev.some(item => item.product.id === product.id);
+    const evident = cartList.some(item => item.product.id === product.id)
 
-      if (!evident) {
-        return [...prev, {product, pounds: amountList}];
-      }
-
-      return prev.map(item =>
+    if (!evident) {
+      result = [...cartList, {product, pounds: amountList}]
+    } else {
+      result = cartList.map(item =>
         item.product.id === product.id
         ? {...item, pounds: Math.min(item.pounds + amountList, product.stock) }
         : item
       )
-    })
+    }
+
+
+    await setDoc(doc(db, "carts", user.uid), {cart: result})
   }
 
   return (
