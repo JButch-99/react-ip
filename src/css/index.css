@@ -248,10 +248,8 @@ button {
 }
 
 .product_detail {
-  
   max-width: 100%;
   box-sizing: border-box;
-  
 }
 
 .box {
@@ -360,4 +358,24 @@ button:disabled {
 .tithe button:hover {
   cursor: pointer;
   background-color: gold;
+}
+
+.messageBox {
+  background-color: black;
+  color: white;
+  border: solid grey 3px;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  grid-area: rear;
+}
+
+.toggleUser {
+  background-color: wheat;
+  border: solid black 3px;
+}
+
+.sign {
+  border: solid black 3px;
+  color:#c084fc;
+  background-color: #6b6375;
 }

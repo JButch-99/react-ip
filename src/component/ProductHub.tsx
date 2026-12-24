@@ -87,26 +87,6 @@ function ProductControlHub() {
       await setDoc(doc(db, "carts", user.uid), {cart: result})
   }
 
-  // function handleAddingNewInfo(product: ProductInfo, pounds: number) {
-  //   if (Number.isNaN(pounds) || pounds <= 0) return;
-
-  //   const amountList = Math.min(pounds, product.stock);
-
-  //   setCartList(prev => {
-  //     const evident = prev.some(item => item.product.id === product.id);
-
-  //     if (!evident) {
-  //       return [...prev, {product, pounds: amountList}];
-  //     }
-
-  //     return prev.map(item =>
-  //       item.product.id === product.id
-  //       ? {...item, pounds: Math.min(item.pounds + amountList, product.stock) }
-  //       : item
-  //     )
-  //   })
-  // }
-
   const handleAddingNewInfo = async (product: ProductInfo, pounds: number) => {
     const amountList = Math.min(pounds, product.stock);
     let result: CartItem[];

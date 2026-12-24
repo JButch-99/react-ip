@@ -1,7 +1,7 @@
 import './../css/App.css'
 import Heading from './Heading'
 import ProductControlHub from './ProductHub'
-import SignIn from './signIn'
+import SignIn from './SignIn'
 
 function App() {
   return (
